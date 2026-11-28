@@ -28,10 +28,18 @@ alias p='ps -ef'
 alias r='fc -s'
 
 # Alias for git
-alias gg='git ls-files | xargs rg -n'
-alias ggf='git ls-files | rg -n'
+alias gac='git add . && git commit'
+alias gca='git commit --amend'
+alias ggf='git ls-files | rg -n'  # look for git controlled file
+alias gg='git ls-files | xargs rg -n'  # rg git controlled files
+# same as gg but send the result in nvim
 ggv() { nvim -q <(git ls-files | xargs rg -n --column "$@"); }
-alias gac='git add . && git c'
+# look for modified file compared to argument and send to nvim
+ggm() {
+  nvim -q <(git diff -U0 --relative --no-color --no-ext-diff "$@" |
+    awk '/^\+\+\+ /{f=($2=="/dev/null")?"":substr($2,3)}
+         /^@@/ && f!=""{split($3,a,/[+,]/); print f":"(a[2]?a[2]:1)":1: "$0}')
+}
 
 # Copy/Paste in wsl
 if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
