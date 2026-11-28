@@ -28,8 +28,10 @@ alias p='ps -ef'
 alias r='fc -s'
 
 # Alias for git
+alias g='git'
 alias gac='git add . && git commit'
 alias gca='git commit --amend'
+alias gp='git push'
 alias ggf='git ls-files | rg -n'  # look for git controlled file
 alias gg='git ls-files | xargs rg -n'  # rg git controlled files
 # same as gg but send the result in nvim
