@@ -95,6 +95,12 @@ set history=200
 " Turns syntax hiligting on and associate s to toggle hilight on/off.
 syntax on
 
+" Use rg if available
+if executable('rg')
+  set grepprg=rg\ --vimgrep\ --smart-case
+  set grepformat=%f:%l:%c:%m
+endif
+
 " Moves around between buffers with Ctrl+j and Ctrl+k.
 " We don't use c-Tab and c-s-Tab because it's pre-empted by windows terminal
 nmap <c-k> :bn<CR>
