@@ -75,23 +75,37 @@ require("lualine").setup {
 
 -- Markdown notebook navigation and backlink support.
 require('mkdnflow').setup({
-    modules = {
-        notebook = true,
-        backlinks = true,
+  modules = { tables = true, completion = true, yaml = true, backlinks = true },
+  filetypes = {
+    markdown = true,
+    rmd = false,
+  },
+  links = {
+    style = 'markdown',
+    transform_on_create = function(t) return t:gsub('[ /]', '-'):lower() end,
+  },
+  to_do = { highlight = true },
+  tables = {
+    trim_whitespace = true,
+    format_on_move = true,   -- reformat when you <Tab>/<S-Tab> between cells
+    auto_extend_rows = false,
+    auto_extend_cols = false,
+    style = {
+      cell_padding = 1,
+      separator_padding = 1,
+      outer_pipes = true,
+      apply_alignment = true, -- keep :--- / :---: / ---: alignment
     },
-    filetypes = {
-        markdown = true,
-        rmd = false,
-    },
-    links = {
-        style = 'markdown',
-        transform_on_create = false,
-    },
-    path_resolution = {
-        primary = 'current',
-        fallback = 'current',
-        sync_cwd = false,
-    },
+  },
+  mappings = {
+    MkdnBacklinks = { 'n', '<leader>mbl' },
+    MkdnTableFormat = { 'n', '<leader>mtf' },
+  },
+  path_resolution = {
+    primary = 'current',
+    fallback = 'current',
+    sync_cwd = false,
+  },
 })
 
 -- 4. LSP Configuration (The Native 0.11 Way)
@@ -119,19 +133,12 @@ vim.api.nvim_create_autocmd('LspAttach', {
 local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
 -- 5. Server Definitions (Using vim.lsp.config for 0.11.6)
-local servers = { "cmake", "dockerls", "yamlls", "ty" }
+local servers = { "dockerls", "yamlls", "ty" }
 
 for _, lsp in ipairs(servers) do
     vim.lsp.config(lsp, { capabilities = capabilities })
     vim.lsp.enable(lsp)
 end
-
--- Custom Clangd config
-vim.lsp.config('clangd', {
-    install = { cmd = { "clangd", "--enable-config" } },
-    capabilities = capabilities,
-})
-vim.lsp.enable('clangd')
 
 -- Custom Ruff config
 vim.lsp.config('ruff', {
@@ -173,25 +180,19 @@ vim.diagnostic.config({
 
 -- Treesitter (Conditional for Windows)
 if vim.fn.has("win32") == 0 then
-    local ok, treesitter = pcall(require, "nvim-treesitter.configs")
-    if ok then
-        treesitter.setup {
-            ensure_installed = { "c", "cpp", "lua", "vim", "vimdoc", "markdown" },
-            auto_install = true,
-            -- Makefile support has occasionally shipped a stale parser binary
-            -- in the local data dir, so keep Treesitter off for that filetype.
-            highlight = {
-                enable = true,
-                disable = { "make", "automake" },
-            },
-        }
-    end
+    require("nvim-treesitter").setup()
+    vim.api.nvim_create_autocmd("FileType", {
+        pattern = { "c", "cpp", "lua", "vim", "vimdoc", "markdown" },
+        callback = function()
+            pcall(vim.treesitter.start)
+        end,
+    })
 end
 
 -- 7. Completion (nvim-cmp)
 local cmp = require "cmp"
 cmp.setup({
-    snippet = { expand = function(args) vim.fn["UltiSnips#Anon"](args.body) end },
+    snippet = { expand = function(args) vim.snippet.expand(args.body) end },
     mapping = cmp.mapping.preset.insert({
         ["<C-Space>"] = cmp.mapping.complete(),
         ["<CR>"] = cmp.mapping.confirm({ select = true }),
@@ -201,3 +202,5 @@ cmp.setup({
         { name = "buffer" },
     })
 })
+
+
