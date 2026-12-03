@@ -15,6 +15,11 @@ alias update-apt='sudo apt update && sudo apt upgrade -y && sudo apt autoremove 
 alias ll='ls --color=auto -Fltrah'
 alias ls='ls --color=none'
 
+# Better find
+if command -v fdfind >/dev/null 2>&1; then
+    alias fd='fdfind'
+fi
+
 # Alias for docker
 alias d='docker'
 alias dc='docker compose'
