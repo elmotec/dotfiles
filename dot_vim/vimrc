@@ -241,6 +241,11 @@ else
 endif
 call plug#begin(g:vim_plugged_dir)
 
+Plug 'sotte/presenting.vim'
+if has('nvim')
+    Plug '2KAbhishek/nerdy.nvim'
+endif
+
 " Call :StartupTime to profile vim startup
 Plug 'tweekmonster/startuptime.vim'
 

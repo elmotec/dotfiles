@@ -7,10 +7,18 @@ vim.opt.runtimepath:append(vim.fn.stdpath('data') .. '/site')
 -- Source legacy vimrc
 vim.cmd("source ~/.vim/vimrc")
 
+local nerdy_available, nerdy = pcall(require, "nerdy")
+if nerdy_available then
+    nerdy.setup({ picker = "telescope" })
+end
+
 -- 2. Modern Keymaps (Telescope)
 -- Using vim.keymap.set is the modern preference over nvim_set_keymap
 local map = vim.keymap.set
 local opts_silent = { noremap = true, silent = true }
+
+map("n", "<leader>in", "<cmd>Nerdy list<cr>", { desc = "Browse Nerd Font glyphs" })
+map("n", "<leader>iN", "<cmd>Nerdy recents<cr>", { desc = "Browse recent Nerd Font glyphs" })
 
 map("n", "<leader>ff", "<cmd>Telescope git_files<cr>", opts_silent)
 map("n", "<leader>fF", "<cmd>Telescope find_files search_dirs=~<cr>", opts_silent)
