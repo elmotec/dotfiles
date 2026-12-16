@@ -32,15 +32,71 @@ alias k=true
 alias p='ps -ef'
 alias r='fc -s'
 
+if command -v nvim >/dev/null 2>&1; then
+  alias vim='nvim'
+fi
+
+# Search file contents and open the selected match in Vim or Neovim.
+rfv() {
+  __rfv '' "$@"
+}
+
+__rfv() {
+  local editor=nvim
+  local search="${1}rg --with-filename --column --line-number --no-heading --color=always --smart-case -e {q} -- || true"
+  shift
+  fzf --ansi --disabled --query "$*" --delimiter ':' \
+    --bind "start:reload:$search" \
+    --bind "change:reload:$search" \
+    --bind "enter:become($editor +{2} -- {1})" \
+    --preview 'theme=${RFV_PREVIEW_THEME:-base16}
+    if command -v bat >/dev/null; then
+      bat --theme="$theme" --color=always --style=numbers --highlight-line {2} -- {1}
+    elif command -v batcat >/dev/null; then
+      batcat --theme="$theme" --color=always --style=numbers --highlight-line {2} -- {1}
+    else
+      cat -n -- {1}
+    fi' \
+    --preview-window 'right,60%,+{2}-/2' </dev/null
+}
+
 # Alias for git
 alias g='git'
 alias gac='git add . && git commit'
 alias gca='git commit --amend'
 alias gp='git push'
 alias ggf='git ls-files | rg -n'  # look for git controlled file
-alias gg='git ls-files | xargs rg -n'  # rg git controlled files
-# same as gg but send the result in nvim
-ggv() { nvim -q <(git ls-files | xargs rg -n --column "$@"); }
+
+# Review changed files. Put pathspecs after --, as in gd --staged -- src/.
+gd() (
+  set -o pipefail
+  local -a diff_args=()
+  local revision_args=''
+  while (( $# )) && [[ $1 != -- ]]; do
+    diff_args+=("$1")
+    shift
+  done
+  if (( $# )); then
+    shift
+  fi
+  if (( ${#diff_args[@]} )); then
+    printf -v revision_args ' %q' "${diff_args[@]}"
+  fi
+
+  git rev-parse --show-toplevel >/dev/null || return
+  git diff "${diff_args[@]}" --relative --no-renames --name-only -z -- "$@" |
+    fzf --read0 --with-shell 'bash -c' \
+      --header 'Enter: open in Neovim | Esc: quit' \
+      --preview "git --no-pager --literal-pathspecs diff$revision_args --relative --no-renames --color=always -- {}" \
+      --preview-window 'right,65%' \
+      --bind "enter:execute:git --literal-pathspecs difftool --no-prompt --tool=nvimdiff$revision_args --relative --no-renames -- {}"
+)
+
+unalias gg 2>/dev/null || true
+gg() {
+  git rev-parse --show-toplevel >/dev/null || return
+  __rfv 'git ls-files -z | xargs -0 -r ' "$@"
+}
 # look for modified file compared to argument and send to nvim
 ggm() {
   nvim -q <(git diff -U0 --relative --no-color --no-ext-diff "$@" |
