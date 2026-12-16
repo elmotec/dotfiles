@@ -36,6 +36,21 @@ if command -v nvim >/dev/null 2>&1; then
   alias vim='nvim'
 fi
 
+# Find files by name and open the selection in Neovim. Usage: ff [query] [directory]
+ff() {
+  rg --files --null -- "${2:-.}" |
+    fzf --read0 --query "${1:-}" --bind 'enter:become(nvim -- {})' \
+      --preview 'theme=${RFV_PREVIEW_THEME:-base16}
+      if command -v bat >/dev/null; then
+        bat --theme="$theme" --color=always --style=numbers -- {}
+      elif command -v batcat >/dev/null; then
+        batcat --theme="$theme" --color=always --style=numbers -- {}
+      else
+        cat -n -- {}
+      fi' \
+      --preview-window 'right,60%'
+}
+
 # Search file contents and open the selected match in Vim or Neovim.
 rfv() {
   __rfv '' "$@"
@@ -65,7 +80,6 @@ alias g='git'
 alias gac='git add . && git commit'
 alias gca='git commit --amend'
 alias gp='git push'
-alias ggf='git ls-files | rg -n'  # look for git controlled file
 
 # Review changed files. Put pathspecs after --, as in gd --staged -- src/.
 gd() (
@@ -116,12 +130,5 @@ function __settitle() {
     echo -ne "\033]0;$@\007";
 }
 alias title=__settitle
-
-# Shortcut to reload .env files
-reloadenv() {
-  set -a
-  source "${1:-.env}"
-  set +a
-}
 
 return 0
