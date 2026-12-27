@@ -249,6 +249,13 @@ endif
 " Call :StartupTime to profile vim startup
 Plug 'tweekmonster/startuptime.vim'
 
+" Display tips on startup and on demand with <leader>t
+function! Vtip()
+  echomsg system('curl -s -m 3 https://vtip.43z.one')
+endfunction
+" :call Vtip()
+noremap <leader> :call Vtip()<CR>
+
 " Git in vim
 Plug 'tpope/vim-fugitive'
 " Show context in code
@@ -304,7 +311,6 @@ else
 endif
 
 if has("nvim")
-
     Plug 'nvim-lua/plenary.nvim'
     Plug 'nvim-lualine/lualine.nvim'
     " If you want to have icons in your statusline choose one of these
@@ -352,19 +358,11 @@ if has("nvim")
     " Yay, pass source=true if you want to build from source
     " Plug 'yetone/avante.nvim', { 'branch': 'main', 'do': 'make' }
 
-    " Other setup occurs in $MYVIMRC
-
+    " Disable nvim dir plugin
+    let g:loaded_nvim_dir_plugin = 1
 else  " not nvim => regular vim
 
-    " Display tips on startup and on demand with <leader>t.  Vim only because
-    " conflicts with which-key.
-    function! Vtip()
-      echomsg system('curl -s -m 3 https://vtip.43z.one')
-    endfunction
-    " :call Vtip()
-    noremap <leader> :call Vtip()<CR>
-
-    " Command line fuzzy finder (defined in init.lua for nvim)
+    " Command line fuzzy finder, set up in init.lua for nvim
     Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
     Plug 'junegunn/fzf.vim'
     let g:fzf_layout = { 'window': { 'width': 1, 'height': 0.4, 'yoffset': 1, 'border': 'none' } }
@@ -406,12 +404,17 @@ Plug 'martinda/Jenkinsfile-vim-syntax'
 
 " Leave the colorscheme alone with neovim
 if !has('nvim')
-  colorscheme cterm
+  colorscheme default
 else
   " don't use terminal's 256-colors => use 16/24 colors as defined already
   set notermguicolors
   colorscheme base16-default-light
 endif
+
+" Configuration of netrw :Explore by last modified time reversed
+let g:netrw_sort_by = 'time'
+let g:netrw_sort_direction = 'reverse'
+
 
 " Complete the plugin section.
 call plug#end()
