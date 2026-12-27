@@ -7,6 +7,19 @@ vim.opt.runtimepath:append(vim.fn.stdpath('data') .. '/site')
 -- Source legacy vimrc
 vim.cmd("source ~/.vim/vimrc")
 
+-- Register the Neovim-only plugin with the vim-plug setup from vimrc.
+vim.cmd("Plug 'folke/which-key.nvim'")
+vim.fn["plug#end"]()
+
+local which_key_available, which_key = pcall(require, "which-key")
+if which_key_available then
+    which_key.setup({})
+    which_key.add({
+        { "<leader>f", group = "Find" },
+        { "<leader>i", group = "Insert" },
+    })
+end
+
 local nerdy_available, nerdy = pcall(require, "nerdy")
 if nerdy_available then
     nerdy.setup({ picker = "telescope" })
@@ -20,8 +33,8 @@ local opts_silent = { noremap = true, silent = true }
 map("n", "<leader>in", "<cmd>Nerdy list<cr>", { desc = "Browse Nerd Font glyphs" })
 map("n", "<leader>iN", "<cmd>Nerdy recents<cr>", { desc = "Browse recent Nerd Font glyphs" })
 
-map("n", "<leader>ff", "<cmd>Telescope git_files<cr>", opts_silent)
-map("n", "<leader>fF", "<cmd>Telescope find_files search_dirs=~<cr>", opts_silent)
+map("n", "<leader>fgf", "<cmd>Telescope git_files<cr>", opts_silent)
+map("n", "<leader>ff", "<cmd>Telescope find_files search_dirs=~<cr>", opts_silent)
 map("n", "<leader>f/", "<cmd>Telescope live_grep cwd=%:h:p search_dirs=.<cr>", opts_silent)
 map("n", "<leader>fb", "<cmd>Telescope buffers<cr>", opts_silent)
 map("n", "<leader>ft", "<cmd>Telescope tags<cr>", opts_silent)

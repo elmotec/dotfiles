@@ -249,13 +249,6 @@ endif
 " Call :StartupTime to profile vim startup
 Plug 'tweekmonster/startuptime.vim'
 
-" Display tips on startup and on demand with <leader>t
-function! Vtip()
-  echomsg system('curl -s -m 3 https://vtip.43z.one')
-endfunction
-" :call Vtip()
-noremap <leader> :call Vtip()<CR>
-
 " Git in vim
 Plug 'tpope/vim-fugitive'
 " Show context in code
@@ -363,7 +356,15 @@ if has("nvim")
 
 else  " not nvim => regular vim
 
-    " Command line fuzzy finder
+    " Display tips on startup and on demand with <leader>t.  Vim only because
+    " conflicts with which-key.
+    function! Vtip()
+      echomsg system('curl -s -m 3 https://vtip.43z.one')
+    endfunction
+    " :call Vtip()
+    noremap <leader> :call Vtip()<CR>
+
+    " Command line fuzzy finder (defined in init.lua for nvim)
     Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
     Plug 'junegunn/fzf.vim'
     let g:fzf_layout = { 'window': { 'width': 1, 'height': 0.4, 'yoffset': 1, 'border': 'none' } }
